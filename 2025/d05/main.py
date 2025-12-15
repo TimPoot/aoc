@@ -28,21 +28,21 @@ def part2(puzzle_input: str):
 
     with open(puzzle_input, "r") as in_file:
         input_contents = in_file.read()
-        for range_match in re.findall(range_pattern, input_contents):
+        ingredient_ranges = re.findall(range_pattern, input_contents)
+        ingredient_ranges = sorted(ingredient_ranges, key=lambda x: int(x[0]))
+
+        for range_match in ingredient_ranges:
             current_range = (int(range_match[0]), int(range_match[1]))
             should_save_range = True
-            print(f"LOG current_range: {current_range}")
 
             for saved_range in ranges_saved:
                 # check if current range is entirely within existant range -> skip range
                 if saved_range[0] <= current_range[0] and saved_range[1] >= current_range[1]:
-                    print(f"LOG entirely within other range, skipping")
                     should_save_range = False
                     break
 
                 # check if current range has lower lower bound but smaller upper bound -> decrease lower bound
                 if saved_range[0] > current_range[0] and saved_range[1] >= current_range[1] and saved_range[0] <= current_range[1]:
-                    print(f"LOG adjusting lower bound")
                     ranges_saved.remove(saved_range)
                     ranges_saved.add((current_range[0], saved_range[1]))
                     should_save_range = False
@@ -50,7 +50,6 @@ def part2(puzzle_input: str):
 
                 # check if current range has higher upper bound but larger lower bound -> increase upper bound
                 if saved_range[0] <= current_range[0] and saved_range[1] >= current_range[0] and saved_range[1] < current_range[1]:
-                    print(f"LOG adjusting upper bound")
                     ranges_saved.remove(saved_range)
                     ranges_saved.add((saved_range[0], current_range[1]))
                     should_save_range = False
@@ -59,12 +58,13 @@ def part2(puzzle_input: str):
                 # no overlap, add to set
 
             if should_save_range:
-                print(f"LOG saving to set")
                 ranges_saved.add(current_range)
 
-            print(f"LOG saved ranges: {ranges_saved}")
+    total_ids = 0
+    for range_saved in ranges_saved:
+        total_ids += (range_saved[1] - range_saved[0]) + 1
 
-    return ranges_saved
+    return total_ids
 
 if __name__ == "__main__":
     puzzle_input = sys.argv[1]

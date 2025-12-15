@@ -29,17 +29,32 @@ def part2(puzzle_input: str):
     with open(puzzle_input, "r") as in_file:
         for line in in_file:
             batteries = [int(value) for value in line if value != "\n"]
+            batteries_to_check = batteries
 
-            digits_required = 12
-            current_jolt_string = ""
-            batteries_left = batteries
-            while digits_required > 0:
-                max_joltage = max(batteries_left)
-                max_joltage_idx = batteries_left.index(max_joltage)
+            batteries_required = 12
+            current_joltage = ""
+            while batteries_required > 0:
+                for joltage in range(9, 0, -1):
+                    # print(f"Check joltage {joltage}")
+                    try:
+                        joltage_idx = batteries_to_check.index(joltage)
+                    except:
+                        # print(f"Could not find joltage, moving on to next")
+                        continue
 
-                if len(batteries_left) - max_joltage_idx - 1 < digits_required:
-                    continue
+                    batteries_left = batteries_to_check[joltage_idx + 1:]
+                    if len(batteries_left) < batteries_required - 1:
+                        # print(f"Not enough batteries left after batty, moving on to next")
+                        continue
 
+                    current_joltage += str(joltage)
+                    batteries_required -= 1
+                    batteries_to_check = batteries_left
+                    # print(f"Found qualifiyng battery! New current joltage: {current_joltage} - Batteries required: {batteries_required} - Batteries to check: {batteries_to_check}")
+                    break
+
+            # print(f"For line: {line[:-1]} found joltage: {current_joltage}")
+            total_joltage += int(current_joltage)
 
     return total_joltage
 
