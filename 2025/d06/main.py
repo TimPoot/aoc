@@ -50,16 +50,25 @@ def part2(puzzle_input: str):
 
         operators = re.findall(operator_regex, lines[-1])
 
-    empty_string = " " * nr_numbers 
-    filtered_converted_numbers = list(map(lambda x: int(x), filter(lambda x: x != empty_string, numbers)))
+    empty_string_divider = " " * nr_numbers 
+    filtered_converted_problems = []
+    current_problem = []
+    for number in numbers:
+        if number == empty_string_divider or number == "\n":
+            filtered_converted_problems.append(current_problem)
+            current_problem = []
+            continue
+
+        current_problem.append(int(number))
+    filtered_converted_problems.append(current_problem)
+    current_problem = []
 
     for i, operator in enumerate(operators):
-        l_bound = nr_numbers * i
         if operator == "*":
-            grand_total += math.prod(filtered_converted_numbers[l_bound : l_bound + nr_numbers])
+            grand_total += math.prod(filtered_converted_problems[i])
         else:
-            grand_total += sum(filtered_converted_numbers[l_bound : l_bound + nr_numbers])
-
+            grand_total += sum(filtered_converted_problems[i])
+        
     return grand_total
 
 if __name__ == "__main__":
